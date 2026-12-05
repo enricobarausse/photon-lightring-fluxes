@@ -605,18 +605,8 @@ def section_IIIA():
     rep.ident('[d_r Psi] ~ l^2 r0^2 F/(4 (r0-2M))  (F coefficient, leading)', sp.limit(coefF/l**2, l, sp.oo) - r0**2/(4*(r0 - 2)))
     rep.ident('C sources only the Regge-Wheeler sector (even jumps independent of C)', sp.diff(dPsiGen, dY))
     rep.ident('Zerilli jumps independent of dY; RW jumps independent of Y', sp.diff(PsiO, Y) + sp.diff(dPsiO, Y))
-    # ---- revised version: what survives the cancellation, and why
+    # ---- revised version: why the leading terms cancel (p_mu parallel to k_mu at leading order, transverse waves)
     kth2 = l*(l + 1) - m**2                                     # k_theta^2: latitudinal wavenumber squared at the equator
-    _, dPsiA = jumps(l, m, 3, 1, 0, Y, dY, True)                # L0 = 0 keeps the energy density A only
-    dPsiF = sp.simplify(dPsiE - dPsiA)                          # the stress F
-    rep.ident('revised version, Sec. III A: energy density contributes -4 pi E Y [1 - 4/(3 l^2 (l+1)^2)]/M (independent of m)',
-              sp.simplify(dPsiA + 4*pi*Y*(1 - sp.Rational(4, 3)/(l**2*(l + 1)**2))))
-    rep.ident('revised version: the stress contributes +4 pi E Y (m^2 - k_th^2)/[(l-1)(l+2) M], k_th^2 = l(l+1) - m^2', sp.simplify(dPsiF - 4*pi*Y*(m**2 - kth2)/((l - 1)*(l + 2))))
-    rep.ident('revised version: F carries l(l+1) - 2 m^2 = k_th^2 - m^2', l*(l + 1) - 2*m**2 - (kth2 - m**2))
-    rep.ident('revised version: (l-1)(l+2) = m^2 + k_th^2 - 2 (so the azimuthal parts cancel exactly, the latitudinal ones add up)', sp.expand((l - 1)*(l + 2) - (m**2 + kth2 - 2)))
-    rep.ident('revised version: exact photon jump [d_r Psi] = -(8 pi E Y/M){(k_th^2 - 1)/[(l-1)(l+2)] - 2/[3 l^2 (l+1)^2]}',
-              sp.simplify(dPsiE + 8*pi*Y*((kth2 - 1)/((l - 1)*(l + 2)) - sp.Rational(2, 3)/(l**2*(l + 1)**2))))
-    rep.ident('revised version: k_th^2 = (2j+1) l - j^2 for m = l - j, so the exact jump reduces to Eq. (5)', sp.expand(kth2.subs(m, l - j) - ((2*j + 1)*l - j**2)))
     th_ = sp.symbols('theta', real=True)
     worstk = 0
     for lv in range(2, 8):
@@ -1495,76 +1485,6 @@ def section_IV():
     rep.ident('horizon/infinity ratio = 1 symbolically: 4(2 r+ - a b) = (r0-1)(r0^2 + r0 + 4 sqrt(4-r0) - 8) (reduces the ratio to 1 given e^{2J_H})',
               sp.expand((4*(2*(1 + (r0 - 1)*sp.sqrt(4 - r0)/2) - aS*bS) - (r0 - 1)*(r0**2 + r0 + 4*sp.sqrt(4 - r0) - 8))))
     rep.ident('sqrt(1 - a^2) = (r0-1) sqrt(4-r0)/2 (used above; r+ = 1 + sqrt(1-a^2))', sp.simplify(1 - aS**2 - (r0 - 1)**2*(4 - r0)/4))
-    # ---- revised version: the gain q dr* is a total differential, and what Im Q represents
-    ag_, bg_, sg_ = sp.symbols('a b s', real=True)
-    Sg_ = sp.symbols('S', positive=True)                          # S stands for sqrt(R~)
-    Dg_ = r**2 - 2*r + ag_**2; Pg_ = r**2 + ag_**2 - ag_*bg_; Rg_ = Pg_**2 - Dg_*(bg_ - ag_)**2
-    lhs_ = sg_*(-2*(r - 1)*Pg_ + 4*r*Dg_)/(2*Dg_*Sg_)
-    rhs_ = (sg_/2)*(2*(sp.diff(Pg_, r) + sp.diff(Rg_, r)/(2*Sg_))/(Pg_ + Sg_) - sp.diff(Dg_, r)/Dg_)
-    numq = sp.expand(sp.numer(sp.together(lhs_ - rhs_)))
-    numq = sp.rem(sp.Poly(numq, Sg_), sp.Poly(Sg_**2 - Rg_, Sg_)).as_expr()
-    rep.ident('revised version, Sec. IV: q dr* = (s/2) d ln[(P + sqrt R~)^2/Delta] (generic a, b, using R~ = P^2 - Delta (b-a)^2)', sp.expand(numq))
-    rep.ident('revised version: b - a = r0^{3/2} on the light ring', sp.simplify(bS - aS - r0**sp.Rational(3, 2)))
-    rep.ident('revised version: N = [(b-a)/2]^{2s} = 16/r0^6 (s = -2)', sp.simplify(((bS - aS)/2)**(2*s) - 16/r0**6))
-    worstJ = 0; worstH2 = 0; worstH3 = 0
-    for rv in r0_table + [mp.mpf('1.3')]:
-        d = lr_num(rv)
-        worstJ = max(worstJ, abs(Jinf(d) - (s*mp.log(2*d['r0']/(d['b'] - d['a'])) - s*hinf(d))))
-        Pp_ = d['rp']**2 + d['a']**2 - d['a']*d['b']
-        worstH2 = max(worstH2, abs(mp.exp(2*JH(d))/(2*Pp_/d['P0'])**4 - 1))
-        worstH3 = max(worstH3, abs((2*Pp_/d['P0'])**4/((d['r0']**2 + d['r0'] + 4*mp.sqrt(4 - d['r0']) - 8)**4/d['r0']**8) - 1))
-    rep.check('revised version: J_inf = s ln[2 r0/(b-a)] - s h_inf vs quadrature (the 8 values of r0 above)', float(worstJ), '0', 1e-20, 'abs')
-    rep.check('revised version (footnote): e^{2 J_H} = (2 P_+/P_0)^4, P_+ = P(r_+), vs quadrature', float(worstH2), '0', 1e-18, 'abs')
-    rep.check('revised version (footnote): (2 P_+/P_0)^4 = [r0^2 + r0 + 4 sqrt(4-r0) - 8]^4/r0^8', float(worstH3), '0', 1e-25, 'abs')
-    # wave vector of the two WKB waves and the Kinnersley n at the equator
-    wq, Sig_ = sp.symbols('omega Sigma', positive=True)
-    nvec = sp.Matrix([r**2 + ag_**2, -Dg_, 0, ag_])/(2*Sig_)
-    # Kerr metric at the equator (theta = pi/2, Sigma = r^2)
-    gK = sp.zeros(4, 4)
-    gK[0, 0] = -(1 - 2/r); gK[0, 3] = gK[3, 0] = -2*ag_/r; gK[1, 1] = r**2/Dg_; gK[2, 2] = r**2
-    gK[3, 3] = r**2 + ag_**2 + 2*ag_**2/r
-    rep.ident('revised version: Kinnersley n^mu = (r^2+a^2, -Delta, 0, a)/(2 Sigma) is null (equator)', sp.simplify((nvec.T*gK*nvec)[0].subs(Sig_, r**2)))
-    for sgn, nm_ in ((1, 'outgoing'), (-1, 'ingoing')):
-        kvec = sp.Matrix([-wq, sgn*wq*Sg_/Dg_, 0, wq*bg_])              # k_mu, Delta k_r = +- omega sqrt(R~), m = omega b
-        kn = (kvec.T*nvec)[0]
-        rep.ident(f'revised version: {nm_} wave: k_mu n^mu = -omega (P {"+" if sgn > 0 else "-"} sqrt R~)/(2 Sigma)', sp.simplify(kn + wq*(Pg_ + sgn*Sg_)/(2*Sig_)))
-        kup = gK.inv()*kvec
-        rep.ident(f'revised version: {nm_} wave: k_mu is null (g^{{mu nu}} k_mu k_nu = 0 given R~ = P^2 - Delta (b-a)^2)',
-                  sp.simplify(sp.expand(sp.numer(sp.together((kvec.T*kup)[0]))).subs(Sg_**2, Rg_)))
-    rep.ident('revised version: (P + sqrt R~)(P - sqrt R~) = Delta (b-a)^2', sp.expand((Pg_ + Sg_)*(Pg_ - Sg_) - Dg_*(bg_ - ag_)**2).subs(Sg_**2, Rg_))
-    # |Y|^2 ~ p^{-1} exp(-+ 2 int q dr*) = p^{-1} [(P +- sqrt R~)^2/Delta]^{-s} (up to constants), and the metric amplitude
-    # |h| ~ |psi4|/(k.n)^2, |psi4| ~ |R|/r^4, R = Delta^{-s/2} (r^2+a^2)^{-1/2} Y: p (r^2+a^2) |h|^2 = const for s = -2
-    pq = sp.symbols('p', positive=True)
-    for sgn in (1, -1):
-        Ysq = (1/pq)*((Pg_ + sgn*Sg_)**2/Dg_)**2                         # s = -2
-        hsq = (Dg_**2/(r**2 + ag_**2)*Ysq/r**8)*((2*r**2/wq)**4)/(Pg_ + sgn*Sg_)**4
-        rep.ident(f'revised version: p (r^2+a^2) |h|^2 is constant along the {"outgoing" if sgn > 0 else "ingoing"} wave (s = -2)', sp.simplify(pq*(r**2 + ag_**2)*hsq - 16/wq**4))
-    rep.ident('revised version: the two branches differ by a constant: [(P+S)^2/Delta][(P-S)^2/Delta] = (b-a)^4',
-              sp.expand(sp.rem(sp.Poly(sp.expand((Pg_ + Sg_)**2*(Pg_ - Sg_)**2 - Dg_**2*(bg_ - ag_)**4), Sg_), sp.Poly(Sg_**2 - Rg_, Sg_)).as_expr()))
-    SS_lr = (r - r0)*sp.sqrt(r*(r + 2*r0))                               # sqrt(R~) on the light ring, r > r0
-    P_lr = r**2 + aS**2 - aS*bS
-    rep.ident('revised version: outgoing wave, k.n -> -omega at large r: (P + sqrt R~)/(2 r^2) -> 1', sp.limit((P_lr + SS_lr)/(2*r**2), r, sp.oo) - 1)
-    rep.ident('revised version: ingoing wave, k.n ~ -omega (b-a)^2/(4 r^2): P - sqrt R~ -> (b-a)^2/2', sp.simplify(sp.limit(P_lr - SS_lr, r, sp.oo) - (bS - aS)**2/2))
-    # |psi4| = (1/2) |k.n|^2 |h_{mbar mbar}| for a plane wave in a gauge with h_{mu nu} n^nu = 0 (local, flat-space check)
-    rng = np.random.default_rng(7)
-    eta_ = np.diag([-1.0, 1.0, 1.0, 1.0])
-    worstpsi = 0; worstgauge = 0
-    for _ in range(5):
-        kd = rng.normal(size=3); kup_ = np.concatenate([[np.linalg.norm(kd)], kd]); k_ = eta_ @ kup_
-        nup = np.array([1.0, 0, 0, -1.0])/np.sqrt(2); mbup = np.array([0, 1.0, -1j, 0])/np.sqrt(2)
-        H = rng.normal(size=(4, 4)) + 1j*rng.normal(size=(4, 4)); H = H + H.T
-        def riem(Hm):
-            return 0.5*(np.einsum('b,c,ad->abcd', k_, k_, Hm) + np.einsum('a,d,bc->abcd', k_, k_, Hm)
-                        - np.einsum('a,c,bd->abcd', k_, k_, Hm) - np.einsum('b,d,ac->abcd', k_, k_, Hm))
-        psi4 = np.einsum('abcd,a,b,c,d->', riem(H), nup, mbup, nup, mbup)
-        kn_ = k_ @ nup
-        xin = -(H @ nup) @ nup/(2*kn_)                                  # xi.n
-        xi = -((H @ nup) + k_*xin)/kn_                                  # xi_mu
-        H2 = H + np.outer(k_, xi) + np.outer(xi, k_)
-        worstgauge = max(worstgauge, np.max(np.abs(riem(H2) - riem(H))), np.max(np.abs(H2 @ nup)))
-        worstpsi = max(worstpsi, abs(abs(psi4) - 0.5*abs(kn_)**2*abs(mbup @ H2 @ mbup)))
-    rep.check('revised version: plane wave, |psi4| = (1/2) |k.n|^2 |h_{mbar mbar}| in the gauge h_{mu nu} n^nu = 0 (5 random waves; gauge invariance included)',
-              max(worstpsi, worstgauge), '0', 1e-12, 'abs')
     # no superradiance: Omega > Omega_H
     worstOm = min(float(1/sp.sqrt(rv)/(rv + 3)*2 - sp.sqrt(rv)*(3 - rv)/2/(2*(1 + (rv - 1)*sp.sqrt(4 - rv)/2))) for rv in [sp.Rational(k, 100) for k in range(101, 400)])
     rep.check('Omega - Omega_H > 0 on 1 < r0 < 4 (min over a grid)', float(worstOm > 0), '1', 0, note=f'min = {worstOm:.3e}; -> 0 only as r0 -> 1 (a -> 1)')
@@ -1731,16 +1651,6 @@ def section_IV():
         SI = sum(rw['FluxI'] for rw in kerr_rows(av, sg, 800)); SH = sum(rw['FluxH'] for rw in kerr_rows(av, sg, 800))
         rep.check(f'sqrt(l)(I-H)/(I+H) at l = 800, a = {av} (paper: {asym_paper[av]}{"; the asymptotic sigma_bar of Sec. III C" if av == 0 else ""})',
                   math.sqrt(800)*(SI - SH)/(SI + SH), asym_paper[av], 1e-2)
-    # revision: "at l = 800, where it has converged to the digits quoted"; prograde slower, retrograde faster
-    asy = {}
-    for av in (0.5, 0.9, -0.5, -0.9, 0):
-        sg = 1 if av >= 0 else -1
-        for lv in (400, 800):
-            SI = sum(rw['FluxI'] for rw in kerr_rows(av, sg, lv)); SH = sum(rw['FluxH'] for rw in kerr_rows(av, sg, lv))
-            asy[(av, lv)] = math.sqrt(lv)*(SI - SH)/(SI + SH)
-    same = all(round(2*asy[(av, 800)] - asy[(av, 400)], 2) == round(asy[(av, 800)], 2) == float(asym_paper[av]) for av in (0.5, 0.9, -0.5, -0.9, 0))
-    rep.check('revised version: Kerr asymmetry converged to the digits quoted: Richardson 2 A(800) - A(400) and A(800) both round to 0.78, 1.10, 0.51, 0.45, 0.61',
-              float(same), '1', 0, note='Richardson: ' + ', '.join(f'a={av}: {2*asy[(av, 800)] - asy[(av, 400)]:.4f}' for av in (0.5, 0.9, -0.5, -0.9, 0)))
     # ---- Chrzanowski-Misner null limit (their formulae transcribed as in Section V of the notebook)
     rr_, m_, g2 = sp.symbols('r m gamma2', positive=True)
     mcrit = (2*sp.sqrt(3)/pi)*(rr_ + 3)/sp.sqrt(rr_)*g2                                   # CM Eq. (2.35b)
@@ -2204,17 +2114,6 @@ def section_V():
         du0sq = mp.sqrt(2)*lv**mp.mpf(1.5)/27*mp.sqrt(2)*mp.pi*mp.exp(-mp.pi*eta/2)/(mp.cosh(mp.pi*eta)*abs(mp.gamma(mp.mpf(1)/4 + 1j*eta/2))**2)
         worstG = max(worstG, abs(G2/(u0sq/(4*wv**2)) - 1), abs(dG2/(du0sq/(4*wv**2)) - 1))
     rep.check('revised version: |G|^2, |dG/dr0*|^2 of Breuer et al. [Eqs. (3)-(4)] = |u(0)|^2/(4 omega^2), |d_r* u(0)|^2/(4 omega^2) (eta = 1/2, 3/2, 3)', float(worstG), '0', 1e-20, 'abs')
-    # Eq. (13) of Breuer et al. with the factor omega_0 of DRTZ reproduces their Eq. (15); without it the result is 27 times larger
-    mB, dB, X_ = sp.symbols('m delta_B X', positive=True)                 # X = e^{-pi eps/4} |Gamma(3/4 + i eps/4)|^2
-    w0n = 1/(3*sp.sqrt(3))
-    dG2s = sp.sqrt(mB)*X_/(4*pi*mB)                                      # |dG/dr0*|^2 from their Eq. (4), l = m at leading order
-    dYsq = mB**sp.Rational(3, 2)/pi**sp.Rational(3, 2)                   # |d_th Y_{m+1,m}|^2 -> d_1 l^{3/2}/pi^{3/2}, d_1 = 1
-    for withw0 in (True, False):
-        amp2 = (4*pi*mu_)**2*(3/dB)*(w0n**2 if withw0 else 1)*dYsq/mB**4*9*dG2s     # u0^2 = 3/delta_B, r0^2 = 9
-        Pod = (mB*w0n)**2/(4*pi)*amp2
-        ratio15 = sp.simplify(Pod/(mu_**2*X_*2/(54*pi**sp.Rational(3, 2)*mB*dB)))
-        if withw0: rep.ident('revised version: Eq. (13) of Breuer et al. with omega_0 (as in DRTZ) gives their Eq. (15) exactly at leading order', ratio15 - 1)
-        else: rep.check('revised version: ... without omega_0 it would be 1/omega_0^2 = 27 times larger', float(ratio15), '27', 1e-12)
 
 # =============================================================================================
 # Section VI  Discussion
@@ -2370,12 +2269,6 @@ def section_VI():
     resp = sp.sqrt(l/2)*pi*Fs_/sp.sqrt(2)*cj_*sp.sqrt(l)/(2*pi**sp.Rational(3, 2))      # |u(0)|^2 |Y_{l,l-j}|^2, eta fixed
     rep.ident('revised version, Sec. VI B: at fixed eta the response |u(0)|^2 |Y_lm|^2 is a pure power law, proportional to l', sp.simplify(sp.diff(resp/l, l)))
     rep.check('revised version: a source detuned by eta growing with l is suppressed as e^{-pi eta}: F(eta) e^{pi eta} pi sqrt(eta/2) at eta = 200', Fpar(mp.mpf(200))*mp.exp(mp.pi*200)*mp.pi*mp.sqrt(100), '1', 2e-3)
-    # scalar charge below the cut-off (Breuer et al. 1973, BCHM Eq. 5.4): P_m ~ (m/m_crit) e^{-pi eps/4} |Gamma(1/4 + i eps/4)|^2, eps = 1 + m delta'
-    def Pscal(mv, dp): return mp.mpf(mv)*dp*mp.exp(-mp.pi*(1 + mv*dp)/4)*abs(mp.gamma(mp.mpf(1)/4 + 1j*(1 + mv*dp)/4))**2
-    vals = [Pscal(mv, mp.mpf('1e-8'))/mv for mv in (10, 100, 1000)]
-    rep.check('revised version: the scalar radiation of a scalar charge grows like m below the cut-off: P_m/m at m = 10, 100, 1000 (m delta\' <= 1e-5), max/min - 1', max(vals)/min(vals) - 1, '0', 1e-4, 'abs')
-    hb_, lam2_, E2_, r02_ = sp.symbols('hbar lambda E r0', positive=True)
-    rep.ident('revised version: l_max ~ 2 pi r0/lambda = E r0/hbar for lambda = 2 pi hbar/E (as in Sec. VII)', sp.simplify(2*pi*r02_/(2*pi*hb_/E2_) - E2_*r02_/hb_))
 
 # =============================================================================================
 def main():

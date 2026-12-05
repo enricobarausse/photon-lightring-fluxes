@@ -150,18 +150,13 @@ Print["[Psi'] = (", coefA, ") A + (", coefF, ") F  ~ ", Normal[Series[coefA, {l,
 Print["for the photon (r0 = 3, E0 = 1, L0 = 3 Sqrt[3]): A term = ", leadA /. {r0 -> 3, E0 -> 1}, ",  F term = ", leadF /. {r0 -> 3, E0 -> 1, L0 -> 3 Sqrt[3]}, ",  sum = ", Simplify[(leadA + leadF) /. {r0 -> 3, E0 -> 1, L0 -> 3 Sqrt[3]}]];
 
 (* ::Subsubsection:: *)
-(*Revision: what survives the cancellation, and why*)
+(*Revision: why the leading terms cancel*)
 
 (* ::Text:: *)
-(*Revised version, Sec. III A. With k_theta^2 = l(l+1) - m^2, the square of the latitudinal wavenumber of the harmonic at the equator (d_theta^2 Y = -k_theta^2 Y there), the exact derivative jump of the photon splits into the energy density, -4 Pi E Y [1 - 4/(3 l^2 (l+1)^2)]/M, independent of m, and the stress, +4 Pi E Y (m^2 - k_theta^2)/[(l-1)(l+2) M], since F carries l(l+1) - 2 m^2 = k_theta^2 - m^2. Because (l-1)(l+2) = m^2 + k_theta^2 - 2, the azimuthal parts cancel exactly (Eq. 6) and the latitudinal ones add up, giving the exact jump -(8 Pi E Y/M){(k_theta^2 - 1)/[(l-1)(l+2)] - 2/[3 l^2 (l+1)^2]}, which reduces to Eq. (5) since k_theta^2 = (2j+1) l - j^2. The cell also checks that the combination of Eq. (6) is the trace p.p/r0, the dispersion relation f k_r^2 + k_theta^2/r0^2 = m^2 (Omega^2/f - 1/r0^2), which vanishes on the light ring, the relative order k_theta^2/m^2 ~ (2j+1)/l, and that for a transverse polarization tensor (eps.k = 0) the coupling eps^{mu nu} p_mu p_nu equals (L/m)^2 eps^{mu nu} q_mu q_nu with q = (0, k_r, k_theta, 0): the source couples to the wave only through k_r and k_theta, quadratically (the geometric-optics argument of Chrzanowski and Misner 1974).*)
+(*Revised version, Sec. III A. The combination of Eq. (6) is the trace p.p/r0 of the source. A wave of frequency m Omega has wave vector k_mu = (-m Omega, k_r, k_theta, m), with k_theta^2 = l(l+1) - m^2 at the equator (d_theta^2 Y = -k_theta^2 Y there) and f k_r^2 = -k_theta^2/r0^2 on the light ring (k_mu is null), while p_mu = (L/m)(-m Omega, 0, 0, m) because E/L = Omega. So p_mu is parallel to k_mu at leading order in 1/l: k_theta^2/m^2 ~ (2j+1)/l. For a transverse polarization (eps.k = 0), eps^{mu nu} p_mu p_nu = (L/m)^2 eps^{mu nu} q_mu q_nu with q = (0, k_r, k_theta, 0), so the coupling vanishes at that order.*)
 
 Clear[l, m, j, Y, dY];
 kth2 = l (l + 1) - m^2;                                                   (* k_theta^2 at the equator *)
-dPsiA = jumpsZRW[l, m, 3, 1, 0, Y, dY, True][[2]];                        (* L0 = 0: the energy density A only *)
-dPsiF = Simplify[dPsiE - dPsiA];                                          (* the stress F *)
-Print["energy density: [Psi'] + 4 Pi Y (1 - 4/(3 l^2 (l+1)^2)) = ", Simplify[dPsiA + 4 Pi Y (1 - 4/(3 l^2 (l + 1)^2))], "  (independent of m)"];
-Print["stress: [Psi'] - 4 Pi Y (m^2 - k_th^2)/((l-1)(l+2)) = ", Simplify[dPsiF - 4 Pi Y (m^2 - kth2)/((l - 1) (l + 2))], ";  l(l+1) - 2 m^2 - (k_th^2 - m^2) = ", Simplify[l (l + 1) - 2 m^2 - (kth2 - m^2)], ";  (l-1)(l+2) - (m^2 + k_th^2 - 2) = ", Simplify[(l - 1) (l + 2) - (m^2 + kth2 - 2)]];
-Print["exact jump + 8 Pi Y [(k_th^2 - 1)/((l-1)(l+2)) - 2/(3 l^2 (l+1)^2)] = ", Simplify[dPsiE + 8 Pi Y ((kth2 - 1)/((l - 1) (l + 2)) - 2/(3 l^2 (l + 1)^2))], ";  k_th^2 for m = l - j: ", Expand[kth2 /. m -> l - j]];
 Print["d_theta^2 Y + k_th^2 Y at the equator, l = 2..8, all m: ", Union[Flatten[Table[Simplify[(D[SphericalHarmonicY[ll, mm, thV, 0], {thV, 2}] + (ll (ll + 1) - mm^2) SphericalHarmonicY[ll, mm, thV, 0]) /. thV -> Pi/2], {ll, 2, 8}, {mm, -ll, ll}]]]];
 Module[{eE, lL, rR, Om, kr, kth, disp, Lm},
   Print["Eq. (6) combination L^2/r0^3 - E^2/(r0-2) minus the trace (-E^2/f + L^2/r0^2)/r0: ", Simplify[(lL^2/rR^3 - eE^2/(rR - 2)) - (-eE^2/f[rR] + lL^2/rR^2)/rR]];
@@ -1078,43 +1073,6 @@ Print["Exp[2 J_H] r0^8/(r0^2 + r0 + 4 Sqrt[4 - r0] - 8)^4 - 1, denested with r0 
 Print["horizon/infinity ratio - 1: prograde ", FullSimplify[(ratioHI - 1) /. r0 -> 4 - u^2, 1 < u < Sqrt[3]], ", retrograde ", FullSimplify[(ratioHI - 1) /. r0 -> 4 - u^2, 0 < u < 1], ";  numerically at r0 = 23/10: ", N[ratioHI /. r0 -> 23/10, 30]];
 
 (* ::Subsubsection:: *)
-(*Revision: the gain is a total differential, and what Im Q represents*)
-
-(* ::Text:: *)
-(*Revised version, Sec. IV. For the resonant modes q dr* = (s/2) d Log[(P + Sqrt[R~])^2/Delta] (it follows from R~ = P^2 - Delta (b-a)^2 for any a, b), so that J_inf = s Log[2 r0/(b-a)] - s h_inf, N = [(b-a)/2]^(2s) = 16/r0^6 with b - a = r0^(3/2), and E^(2 J_H) = (2 P_+/P_0)^4 with P_+ = P(r_+). The wave vector of the two WKB waves, k_mu = (-omega, +-omega Sqrt[R~]/Delta, 0, m) with m = omega b, is null, and P +- Sqrt[R~] = -2 Sigma k.n/omega with n the Kinnersley null vector; |Y|^2 ~ p^-1 (P +- Sqrt[R~])^4/Delta^2 (s = -2) then gives p (r^2 + a^2) |h|^2 = const for the metric amplitude |h| ~ |psi4|/(k.n)^2. At large r, k.n -> -omega for outgoing waves and ~ -omega (b-a)^2/(4 r^2) for ingoing ones; at the light ring R~ = 0 and the two coincide. The last part checks |psi4| = |k.n|^2 |h_{mbar mbar}|/2 for random plane waves in the gauge h_{mu nu} n^nu = 0.*)
-
-Module[{ag, bg, Dg, Pg, Rg, Sg, lhs, rhs},
-  Dg = r^2 - 2 r + ag^2; Pg = r^2 + ag^2 - ag bg; Rg = Pg^2 - Dg (bg - ag)^2;
-  lhs = s (-2 (r - 1) Pg + 4 r Dg)/(2 Dg Sg);                                   (* q dr*/dr, Sg = Sqrt[R~] *)
-  rhs = (s/2) (2 (D[Pg, r] + D[Rg, r]/(2 Sg))/(Pg + Sg) - D[Dg, r]/Dg);         (* d/dr (s/2) Log[(P + Sqrt[R~])^2/Delta] *)
-  Print["q dr*/dr - d/dr (s/2) Log[(P + Sqrt[R~])^2/Delta], generic a, b: ", Simplify[PolynomialRemainder[Numerator[Together[lhs - rhs]], Sg^2 - Rg, Sg]]]];
-Print["b - a - r0^(3/2) = ", Simplify[bS - aS - r0^(3/2), 1 < r0 < 4], ";  ((b-a)/2)^(2 s) - 16/r0^6 = ", Simplify[((bS - aS)/2)^(2 s) - 16/r0^6, 1 < r0 < 4], ";  J_inf - [s Log[2 r0/(b-a)] - s h_inf] = ", Simplify[JinfS - (s Log[2 r0/(bS - aS)] - s hinfS), 1 < r0 < 4]];
-PplusS = rpS^2 + aS^2 - aS bS;
-Print["max |E^(2 J_H) (P_0/(2 P_+))^4 - 1| at r0 = 1.3, 2.347, 3, 3.532, 3.91 (40-digit arithmetic): ", Max[Abs[Table[(Exp[2 JHS] (P0S/(2 PplusS))^4 - 1) /. r0 -> N[rv, 40], {rv, {13/10, 2347/1000, 3, 3532/1000, 391/100}}]]]];
-Print["max |(2 P_+/P_0)^4 r0^8/(r0^2 + r0 + 4 Sqrt[4 - r0] - 8)^4 - 1| at the same r0: ", Max[Abs[Table[((2 PplusS/P0S)^4 r0^8/(r0^2 + r0 + 4 Sqrt[4 - r0] - 8)^4 - 1) /. r0 -> N[rv, 40], {rv, {13/10, 2347/1000, 3, 3532/1000, 391/100}}]]]];
-Module[{ag, bg, w, Sig, Dg, Pg, Rg, Sg, nv, gK, kv, p, Ysq, hsq},
-  Dg = r^2 - 2 r + ag^2; Pg = r^2 + ag^2 - ag bg; Rg = Pg^2 - Dg (bg - ag)^2;
-  nv = {r^2 + ag^2, -Dg, 0, ag}/(2 Sig);                                         (* Kinnersley n^mu at the equator *)
-  gK = {{-(1 - 2/r), 0, 0, -2 ag/r}, {0, r^2/Dg, 0, 0}, {0, 0, r^2, 0}, {-2 ag/r, 0, 0, r^2 + ag^2 + 2 ag^2/r}};   (* Kerr metric at the equator *)
-  Print["n.n = ", Simplify[(nv . gK . nv) /. Sig -> r^2]];
-  Do[kv = {-w, sg w Sg/Dg, 0, w bg};
-    Print[If[sg > 0, "outgoing", "ingoing"], " wave: k.n + omega (P +- Sqrt[R~])/(2 Sigma) = ", Simplify[kv . nv + w (Pg + sg Sg)/(2 Sig)], ";  numerator of k.k with Sqrt[R~]^2 -> R~: ", Simplify[Expand[Numerator[Together[kv . Inverse[gK] . kv]]] /. Sg^2 -> Rg]], {sg, {1, -1}}];
-  Print["(P + Sqrt[R~])(P - Sqrt[R~]) - Delta (b-a)^2 = ", Simplify[Expand[(Pg + Sg) (Pg - Sg) - Dg (bg - ag)^2] /. Sg^2 -> Rg]];
-  Do[Ysq = (1/p) ((Pg + sg Sg)^2/Dg)^2; hsq = Dg^2/(r^2 + ag^2) Ysq/r^8 (2 r^2/w)^4/(Pg + sg Sg)^4;
-    Print["omega^4 p (r^2 + a^2) |h|^2 along the ", If[sg > 0, "outgoing", "ingoing"], " wave (s = -2): ", Simplify[w^4 p (r^2 + ag^2) hsq], "  (a constant)"], {sg, {1, -1}}]];
-Print["(P + Sqrt[R~])/(2 r^2) -> ", Limit[(r^2 + aS^2 - aS bS + (r - r0) Sqrt[r (r + 2 r0)])/(2 r^2), r -> Infinity, Assumptions -> 1 < r0 < 4], ";  lim (P - Sqrt[R~]) - (b-a)^2/2 = ", Simplify[Limit[r^2 + aS^2 - aS bS - (r - r0) Sqrt[r (r + 2 r0)], r -> Infinity, Assumptions -> 1 < r0 < 4] - (bS - aS)^2/2, 1 < r0 < 4]];
-SeedRandom[7];
-Module[{eta4 = DiagonalMatrix[{-1, 1, 1, 1}], kd, kk, nup, mb, H, H2, riem, psi4, kn, xin, xi, worst = 0},
-  riem[Hm_] := Table[1/2 (kk[[b2]] kk[[c2]] Hm[[a2, d2]] + kk[[a2]] kk[[d2]] Hm[[b2, c2]] - kk[[a2]] kk[[c2]] Hm[[b2, d2]] - kk[[b2]] kk[[d2]] Hm[[a2, c2]]), {a2, 4}, {b2, 4}, {c2, 4}, {d2, 4}];
-  Do[kd = RandomReal[NormalDistribution[], 3, WorkingPrecision -> 30]; kk = eta4 . Prepend[kd, Norm[kd]];
-    nup = {1, 0, 0, -1}/Sqrt[2]; mb = {0, 1, -I, 0}/Sqrt[2];
-    H = RandomReal[NormalDistribution[], {4, 4}, WorkingPrecision -> 30] + I RandomReal[NormalDistribution[], {4, 4}, WorkingPrecision -> 30]; H = H + Transpose[H];
-    psi4 = Total[riem[H] Outer[Times, nup, mb, nup, mb], 4];
-    kn = kk . nup; xin = -(H . nup) . nup/(2 kn); xi = -((H . nup) + kk xin)/kn; H2 = H + Outer[Times, kk, xi] + Outer[Times, xi, kk];
-    worst = Max[worst, Abs[Abs[psi4] - Abs[kn]^2 Abs[mb . H2 . mb]/2], Max[Abs[Flatten[riem[H2] - riem[H]]]], Max[Abs[H2 . nup]]], {5}];
-  Print["plane waves: max | |psi4| - |k.n|^2 |h_{mbar mbar}|/2 | in the gauge h.n = 0 (and gauge invariance of the curvature): ", worst]];
-
-(* ::Subsubsection:: *)
 (*Omega > Omega_H for every light ring (proof)*)
 
 (* ::Text:: *)
@@ -1278,16 +1236,6 @@ TableForm[Table[Prepend[Table[With[{ih = pyIH[a, l]}, Sqrt[l] (ih[[1]] - ih[[2]]
 Print["Sqrt[l] (I - H)/(I + H) at l = 800 for a = 0.5, 0.9, -0.5, -0.9: ", Table[With[{ih = pyIH[a, 800]}, N[Sqrt[800] (ih[[1]] - ih[[2]])/(ih[[1]] + ih[[2]]), 3]], {a, {1/2, 9/10, -1/2, -9/10}}], "  (paper: 0.78, 1.10, 0.51, 0.45);  a = 0: ", With[{ih = pyIH[0, 800]}, N[Sqrt[800] (ih[[1]] - ih[[2]])/(ih[[1]] + ih[[2]]), 3]], " against the asymptotic sigma_bar = ", N[sigBar, 3]];
 
 (* ::Subsubsection:: *)
-(*Revision: convergence of the Kerr asymmetry*)
-
-(* ::Text:: *)
-(*Revised version, Sec. IV: Sqrt[l] (Edot_I - Edot_H)/(Edot_I + Edot_H) at l = 800 has converged to the digits quoted (its Richardson extrapolation in 1/l from l = 400 and 800 rounds to the same values).*)
-
-asyK[a_, l_] := With[{ih = pyIH[a, l]}, Sqrt[l] (ih[[1]] - ih[[2]])/(ih[[1]] + ih[[2]])];
-Print["{a, A(800), 2 A(800) - A(400)}: ", Table[{a, N[asyK[a, 800], 4], N[2 asyK[a, 800] - asyK[a, 400], 4]}, {a, {1/2, 9/10, -1/2, -9/10, 0}}], "  (paper: 0.78, 1.10, 0.51, 0.45; 0.61)"];
-Print["A(800) and its extrapolation round to the same two digits: ", And @@ Table[Round[asyK[a, 800], 1/100] == Round[2 asyK[a, 800] - asyK[a, 400], 1/100], {a, {1/2, 9/10, -1/2, -9/10, 0}}]];
-
-(* ::Subsubsection:: *)
 (*Fig. 2*)
 
 (* ::Text:: *)
@@ -1414,7 +1362,7 @@ TableForm[Table[With[{num = scalarFlux[l, 3 + dB], an = bchm54[l, dB]}, {l, N[dB
 (*Origin of the 0.94*)
 
 (* ::Text:: *)
-(*Origin of the 0.94 (same paragraph of the paper). In the massive regime, where their WKB approximation is valid, the Chrzanowski-Misner scalar formula (their master formula, Eq. 5.1 with 5.2, at s = 0) agrees with the exact scalar result of BCHM, Eq. (5.3), and their odd-parity terms agree with the massive-particle version of our odd kappa_j (they are therefore four times the odd-parity term of Breuer, Ruffini, Tiomno and Vishveshwara, Eq. (23), Sec. V); their even-parity terms, however, tend to four times the exact result (BRTV, Eq. (22), which is per single m: the ratio tends to 8 per single m, 4 once the two are referred to the same counting of m). The reason (as noted by Trestini, Gonzo and Leather) is that their Eq. (4.28) carries epsilon^2, with epsilon = 1 + 2k + 4 m/(Pi m_crit), where the exact result has [1 + 2k + 2 m/(Pi m_crit)]^2, the square of the coefficient of the derivative jump (the (eta + 1/2)^2 of Eq. (24) for k = 0): the two coincide in the null limit m/m_crit -> 0 and differ by a factor 4 for m >> m_crit. What remains in the null limit is Stirling's approximation 2 Pi y^(2x - 1) E^(-Pi y) for |Gamma(x + I y)|^2 in their WKB treatment, which at x = y = 1/4 underestimates |Gamma(1/4 + I/4)|^2 = 6.104 by 6%: hence the 0.94 (the 6% of the Introduction). The cell writes CM Eq. (4.28) at a = 0 for every k and the exact flux in the same counting (both signs of m, per mu^2), F_exact = (1/x) 2^(4p - k) k!/(27 Pi^(3/2) Floor[k/2]!^2) (1 + 2k + x/2)^(2(1 - p)) E^(-Pi epsilon/4) |Gamma[(1 + 2p + I epsilon)/4]|^2, x = m delta', p = Mod[k, 2], which gives the single-m flux of Eq. (24) and of its j-generalisation (Sec. VI A, j = k) through Edot/E^2 = (3/2) delta' F_exact, and checks the exact identities CM(even) = F_exact epsilon^2/(1 + 2k + x/2)^2 S(1/4, epsilon/4), CM(odd) = F_exact S(3/4, epsilon/4), with S(x, y) = 2 Pi y^(2x - 1) E^(-Pi y)/|Gamma(x + I y)|^2 the Stirling ratio.*)
+(*Origin of the 0.94 (same paragraph of the paper). In the massive regime, where their WKB approximation is valid, the Chrzanowski-Misner scalar formula (their master formula, Eq. 5.1 with 5.2, at s = 0) agrees with the exact scalar result of BCHM, Eq. (5.3), and their odd-parity terms agree with the massive-particle version of our odd kappa_j (they are therefore four times the odd-parity term of Breuer, Ruffini, Tiomno and Vishveshwara, Eq. (23), Sec. V); their even-parity terms, however, tend to four times the exact result (BRTV, Eq. (22), which is per single m: the ratio tends to 8 per single m, 4 once the two are referred to the same counting of m). The reason (as noted by Trestini, Gonzo and Leather) is that their Eq. (4.28) carries epsilon^2, with epsilon = 1 + 2k + 4 m/(Pi m_crit), where the exact result has [1 + 2k + 2 m/(Pi m_crit)]^2, the square of the coefficient of the derivative jump (the (eta + 1/2)^2 of Eq. (24) for k = 0): the two coincide in the null limit m/m_crit -> 0 and differ by a factor 4 for m >> m_crit. What remains in the null limit is their WKB treatment of the barrier, which amounts to Stirling's approximation 2 Pi y^(2x - 1) E^(-Pi y) for |Gamma(x + I y)|^2 and at x = y = 1/4 underestimates |Gamma(1/4 + I/4)|^2 = 6.104 by 6%: hence the 0.94 (the 6% of the Introduction). The cell writes CM Eq. (4.28) at a = 0 for every k and the exact flux in the same counting (both signs of m, per mu^2), F_exact = (1/x) 2^(4p - k) k!/(27 Pi^(3/2) Floor[k/2]!^2) (1 + 2k + x/2)^(2(1 - p)) E^(-Pi epsilon/4) |Gamma[(1 + 2p + I epsilon)/4]|^2, x = m delta', p = Mod[k, 2], which gives the single-m flux of Eq. (24) and of its j-generalisation (Sec. VI A, j = k) through Edot/E^2 = (3/2) delta' F_exact, and checks the exact identities CM(even) = F_exact epsilon^2/(1 + 2k + x/2)^2 S(1/4, epsilon/4), CM(odd) = F_exact S(3/4, epsilon/4), with S(x, y) = 2 Pi y^(2x - 1) E^(-Pi y)/|Gamma(x + I y)|^2 the Stirling ratio.*)
 
 (* ::Text:: *)
 (*Conventions: Schwarzschild, M = 1, per unit mu^2; the delta' of BCHM, BRTV and CM is 3 times ours, delta' = r0/M - 3, gamma^2 = 1/(9 delta) = 1/(3 delta'), m_crit = 4/(Pi delta') = 12 gamma^2/Pi, epsilon = 1 + 2k + m delta' (= 2 eta for k = 0, l = m).*)
@@ -1448,7 +1396,7 @@ Print["null limit: CM scalar/BCHM = ", N[Limit[PCMs[0, m, d]/PBCHM[m, d] /. d ->
 (*Revision: the odd-parity factor of four is a factor of two in the odd source of 1972*)
 
 (* ::Text:: *)
-(*Revised version, Sec. V. Eqs. (22)-(23) follow from the flux formula P = (omega^2/4 Pi)(|R_even|^2 + |R_odd|^2) of Breuer et al. [their Eq. (6)], from the Green's function of their Eqs. (3)-(4), and from the source amplitudes of their Eqs. (12)-(13), which are those of Table I of Davis, Ruffini, Tiomno and Zerilli (PRL 28, 1352, 1972). The cell shows: (i) the Regge-Wheeler amplitude of the paper is proportional to R_odd = 8 Pi L d_theta Ybar d_{r0*}[r0 G]/(r0^2 Sqrt[(l-1)l(l+1)(l+2)]) with c_- omega^2 |Z|^2 = (omega^2/4 Pi)|R_odd|^2, and R_odd is exactly twice the odd amplitude of the 1972 table, for every l, m and r0; (ii) the angular factors agree, [l(l+1) - m(m+1)]^(1/2) Y_{l,m+1}(Pi/2,0) = d_theta Y_lm(Pi/2,0); (iii) the even amplitude of the 1972 table coincides with the Toolkit jumps; (iv) their Green's function and its derivative coincide with |u(0)|^2/(4 omega^2) and |d_r* u(0)|^2/(4 omega^2) of Eqs. (8)-(9); (v) their Eq. (13), with the factor omega_0 present in the 1972 table, gives their Eq. (15) exactly, while without it the result would be 27 times larger; (vi) in the weak-field limit the source used here gives the quadrupole formula (32/5) v^10 for l = m = 2 and the current-quadrupole flux (8/45) v^12 for l = 2, m = 1, so that the 1972 table gives a quarter of the latter.*)
+(*Revised version, Sec. V. Eqs. (22)-(23) follow from the flux formula P = (omega^2/4 Pi)(|R_even|^2 + |R_odd|^2) of Breuer et al. [their Eq. (6)], from the Green's function of their Eqs. (3)-(4), and from the source amplitudes of their Eqs. (12)-(13), which are those of Table I of Davis, Ruffini, Tiomno and Zerilli (PRL 28, 1352, 1972). The cell shows: (i) the Regge-Wheeler amplitude of the paper is proportional to R_odd = 8 Pi L d_theta Ybar d_{r0*}[r0 G]/(r0^2 Sqrt[(l-1)l(l+1)(l+2)]) with c_- omega^2 |Z|^2 = (omega^2/4 Pi)|R_odd|^2, and R_odd is exactly twice the odd amplitude of the 1972 table, for every l, m and r0; (ii) the angular factors agree, [l(l+1) - m(m+1)]^(1/2) Y_{l,m+1}(Pi/2,0) = d_theta Y_lm(Pi/2,0); (iii) the even amplitude of the 1972 table coincides with the Toolkit jumps; (iv) their Green's function and its derivative coincide with |u(0)|^2/(4 omega^2) and |d_r* u(0)|^2/(4 omega^2) of Eqs. (8)-(9); (v) in the weak-field limit the source used here gives the quadrupole formula (32/5) v^10 for l = m = 2 and the current-quadrupole flux (8/45) v^12 for l = 2, m = 1, so that the 1972 table gives a quarter of the latter.*)
 
 Module[{lS, mS, r0S, mu, gam, w0, dYS, YS, v, dv, W, fS, LS, ES, Po, dPo, Zo, Rours, RDRTZ, cm, rv, rdv},
   fS = 1 - 2/r0S; LS = mu gam r0S^2 w0; ES = mu gam fS;
@@ -1480,11 +1428,6 @@ Module[{rw, vv, xx, weak},
 Print["|G|^2 and |dG/dr0*|^2 of Breuer et al. over |u(0)|^2/(4 omega^2) and |d_r* u(0)|^2/(4 omega^2), eta = 1/2, 3/2, 3 (l = m = 10^6): ",
   Table[With[{lv = 10^6, w0v = 1/(3 Sqrt[3]), ev = 2 eta}, N[{(1/16/w0v/Sqrt[lv] Exp[-Pi ev/4]/(Pi lv w0v) Abs[Gamma[1/4 + I ev/4]]^2)/(Sqrt[lv/2] Pi Fpar[eta]/Sqrt[2]/(4 (lv w0v)^2)),
      (2/(8 Pi) w0v Sqrt[lv] Exp[-Pi ev/4]/(lv w0v) Abs[Gamma[3/4 + I ev/4]]^2)/(Sqrt[2] lv^(3/2)/27 Sqrt[2] Pi Exp[-Pi eta/2]/(Cosh[Pi eta] Abs[Gamma[1/4 + I eta/2]]^2)/(4 (lv w0v)^2))}, 20]], {eta, {1/2, 3/2, 3}}]];
-Module[{mB, dB, X, mu, w0n = 1/(3 Sqrt[3]), dG2, dYsq, amp2, Pod},
-  dG2 = Sqrt[mB] X/(4 Pi mB);                         (* |dG/dr0*|^2 from their Eq. (4), l = m, X = E^(-Pi eps/4) |Gamma[3/4 + I eps/4]|^2 *)
-  dYsq = mB^(3/2)/Pi^(3/2);                            (* |d_theta Y_{m+1,m}|^2 -> d_1 l^(3/2)/Pi^(3/2) *)
-  Print["their Eq. (13) with omega_0, over their Eq. (15): ", Simplify[((mB w0n)^2/(4 Pi) (4 Pi mu)^2 (3/dB) w0n^2 dYsq/mB^4 9 dG2)/(mu^2 X 2/(54 Pi^(3/2) mB dB)), mB > 0],
-    ";  without omega_0: ", Simplify[((mB w0n)^2/(4 Pi) (4 Pi mu)^2 (3/dB) dYsq/mB^4 9 dG2)/(mu^2 X 2/(54 Pi^(3/2) mB dB)), mB > 0]]];
 
 (* ::Section:: *)
 (*VI. Discussion*)
@@ -1598,15 +1541,13 @@ Print["l_max = E r0/(hbar c) with r0 = 3 G M/c^2 and G = hbar c/m_Pl^2: ", Simpl
 Print["for a photon of wavelength lambda, E = 2 Pi hbar c/lambda: l_max = ", Simplify[(EE r0/(hbar c)) /. EE -> 2 Pi hbar c/lambda], "  (the 2 Pi r0/lambda of Sec. VII)"];
 
 (* ::Subsubsection:: *)
-(*Revision: the roles of the resonance and of the cancellation; the cut-off*)
+(*Revision: the roles of the resonance and of the cancellation*)
 
 (* ::Text:: *)
-(*Revised version, Sec. VI B. At fixed eta the response of the barrier top, |u(0)|^2 |Y_lm|^2, is a pure power law proportional to l; a detuning growing with l would suppress it as E^(-Pi eta). The scalar radiation of a scalar charge grows like m below the cut-off (Breuer, Chrzanowski, Hughes and Misner 1973), as the flux per multipole would with a jump of order l^0. For an actual photon, lambda = 2 Pi hbar/E and l_max ~ 2 Pi r0/lambda = E r0/hbar.*)
+(*Revised version, Sec. VI B. At fixed eta the response of the barrier top, |u(0)|^2 |Y_lm|^2, is a pure power law proportional to l; a detuning growing with l would suppress it as E^(-Pi eta).*)
 
 Module[{FF, cjS, lS}, Print["|u(0)|^2 |Y|^2/l at fixed eta: ", Simplify[(Sqrt[lS/2] Pi FF/Sqrt[2] cjS Sqrt[lS]/(2 Pi^(3/2)))/lS], "  (independent of l)"]];
 Print["F(eta) E^(Pi eta) Pi Sqrt[eta/2] at eta = 200: ", N[Fpar[200] Exp[Pi 200] Pi Sqrt[100], 10], "  (-> 1)"];
-Print["scalar charge, P_m/m at m = 10, 100, 1000 for delta' = 10^-8 (BCHM Eq. 5.4 up to constants): ", Table[N[mm 10^-8 Exp[-Pi (1 + mm 10^-8)/4] Abs[Gamma[1/4 + I (1 + mm 10^-8)/4]]^2/mm, 12], {mm, {10, 100, 1000}}]];
-Module[{hb, EE2, r02}, Print["2 Pi r0/lambda - E r0/hbar with lambda = 2 Pi hbar/E: ", Simplify[2 Pi r02/(2 Pi hb/EE2) - EE2 r02/hb]]];
 
 (* ::Section:: *)
 (*VII. Conclusions: energy per orbit and the M87* estimate*)
