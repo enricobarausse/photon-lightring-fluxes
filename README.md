@@ -66,7 +66,7 @@ how to run, cost, section of the paper).
 ## Reproducing the results of the paper
 
 Each item gives the statement of the paper, the script that produces it, the command and the rough
-cost on a laptop. Section and equation numbers refer to the submitted version.
+cost on a laptop. Section and equation numbers are those of the paper (the same in the submitted and in the revised version).
 
 **Sec. II, Toolkit cross-check of the null source** (Zerilli–Regge–Wheeler and Teukolsky fluxes agree
 to the precision of the Toolkit's solutions, nine to seventeen digits, at ℓ ≤ 5); run from `toolkit_checks/`:
@@ -80,7 +80,7 @@ the MST solutions. The same comparison at ℓ = 5 is also in the Toolkit cell of
 notebook (commented out).
 
 **Secs. III A–III C, analytic results** (jumps, Eq. (5); barrier expansion, Eq. (7); κ_j, Eqs. (11)–(13);
-cross term 1.0390, cubic term −0.231, σ_0 = 0.81, σ̄ = 0.61; horizon fraction 40 %): the notebook,
+cross term 1.039, cubic term −0.23, σ_0 = 0.81, σ̄ = 0.61; horizon fraction 40 %): the notebook,
 Sections III A–III C, and `sympy_check/reproduce_paper.py` (Secs. III A–III C).
 
 **Sec. III D and Fig. 1, Schwarzschild numerics**; run from `schwarzschild/`:
@@ -135,7 +135,8 @@ and `runL2.m`, which agree with `kerr_results.json`. Figure 2: from `figures/`,
     python make_fig2.py                      # fig2.pdf from ../kerr_py/kerr_results.json and ../kerr_analytic/kerr_kappa_analytic.json
 
 **Sec. IV, comparison with Chrzanowski and Misner (1974)** (their constant 0.94 of ours; the m-counting
-of the 1973–74 formulae checked against an exact scalar flux; the factors (s!)² = 4 and 1.065): Section V
+of the 1973–74 formulae checked against an exact scalar flux; the factor 4 of their even-parity terms
+traced to ε²; the 0.94 as Stirling's approximation): Section V
 of the notebook and `sympy_check/` (Sec. IV), which contains an independent scalar Regge–Wheeler
 integrator.
 

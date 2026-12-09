@@ -175,21 +175,19 @@ x = 1/4 (even k) and CM = exact x Stirling ratio at x = 3/4 (odd k), symbolicall
 numerically to 1e-12; eps^2/(1+2k+m delta'/2)^2 -> 1 (null) and 4 (massive); Stirling 5.7295 against
 |Gamma(1/4+i/4)|^2 = 6.104, ratio 0.9386 = the 0.94 (6% of the Introduction); in the massive regime
 their scalar formula = BCHM's exact one, their even (tensor) terms = 4 x (BRTV's exact one per |m|) and
-their odd terms = 4 x BRTV Eq. (23) (consistency with Sec. V). The superseded (s!)^2 = 4 and
-4 x 1.065 decomposition are kept as info lines.
+their odd terms = 4 x BRTV Eq. (23) (consistency with Sec. V).
 
 **Sec. V (Eqs. 22-23).** The null limits (kappa_0 exactly, kappa_1/4 exactly, via the reflection
 formula), the second term of Eq. (22) as the m^{-1/2} cross term of the flux at infinity (its relative
 value 2 Re[...] = 1.0389513 equals the cross term of sigma_0 from Eq. (14); the odd analogue equals the
-cross term of sigma_1), kappa = 0.0580 with the 1973 odd term (0.0574 kept as an info line; the number is
-no longer in the paper), 0.0580 outside and 0.0637 inside the 2021 fit, Eq. (24) as the leading term
+cross term of sigma_1), kappa = 0.0580 with the 1973 odd term, 0.0580 outside and 0.0637 inside the 2021 fit, Eq. (24) as the leading term
 of Eq. (22) for every eta (numerically at eta = 1/2 ... 5 and symbolically), and the odd-mode ratios
 3.15, 3.48, 3.64, 3.77 at delta = 1e-4 both recomputed with the independent integrator and read from
 the stored Teukolsky run `check_odd_BRTV_results.txt` (the two agree to 1e-7), with the fits 4.06 / 4.05.
 
 **Sec. VI (Eq. 24) and Conclusions.** gamma^2(delta), the shifted jump and eta for timelike orbits,
 Eq. (24) against the stored timelike fluxes over exactly the ranges quoted in the paper (better than 1%
-for gamma = 20 and 120 <= l <= 4800, 0.4-4% for gamma = 10 and 30 <= l <= 1200, 2-4% for gamma = 5 and
+for gamma = 20 and 120 <= l <= 4800, 0.4-4% for gamma = 10 and 30 <= l <= 1200, better than 4% for gamma = 5 and
 25 <= l <= 125), the cut-off (l/6 gamma^2)^{3/2} exp(-pi l/6 gamma^2), c_1 = pi/6, the explanation of
 the 2021 value 0.42 (the local coefficient of Eq. (24) is below pi/6 for every finite l/gamma^2 and
 pure-exponential fits over the 2021 ranges, l <= 400, give 0.35-0.43; fits of the stored exact fluxes to
@@ -260,7 +258,7 @@ value, and the total runtime.
 
 ## Result of the saved run (`report.txt`)
 
-482 checks pass, 0 fail, 27 lines are informational (none `NOT CHECKED`); runtime about 250 s. Among the
+482 checks pass, 0 fail, 24 lines are informational (none `NOT CHECKED`); runtime about 240 s. Among the
 quantitative checks the largest relative deviation from a quoted value is 1.7e-2 (2 sigma_bar/sqrt(l) at
 l = 100, quoted as 12%: recomputed 12.2%); the others are at the level of the rounding of the quoted
 digits (e.g. kappa_j to 1e-6 ... 2e-4, Table I entries to < 6e-4, the cross term 1.0390 to 5e-5, the

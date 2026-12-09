@@ -461,8 +461,8 @@ def section_II():
     rep.info('largest l in the stored runs (abstract: l = 12800 in Schwarzschild, l = 800 in Kerr)',
              f"{max(rw[0] for rw in BIG)}, {max(rw['l'] for rw in KERR)}")
     rep.ident('null condition L^2/r0^3 = E^2/(r0-2M) for L = bE, r0 = 3M', (3*sp.sqrt(3))**2/sp.Integer(27) - 1/(sp.Integer(3) - 2))
-    rep.note('Eq. (1)-(2): the source coefficients A, C, F are definitions (transcribed from Eq. (2)); they are tested\n'
-             'below through everything built on them: Eq. (5) [Sec. III A], and the fluxes of the independent integrator\n'
+    rep.note('Eq. (1)-(2): the source coefficients A, C, F of Eq. (2) are the projections of T_{mu nu} on the harmonics (checked below);\n'
+             'they are also tested through everything built on them: Eq. (5) [Sec. III A], and the fluxes of the independent integrator\n'
              'against the stored Zerilli/RW data (photon_big_results.m) and the stored Teukolsky data (kerr_results.json, a = 0).')
     # Wronskian W = 2 i w A_inc from the asymptotic forms
     w, rs, Ainc, Aref = sp.symbols('omega r_* A_inc A_ref')
@@ -523,9 +523,9 @@ def section_II():
             w = max(w, abs(md['I']/TK[(lv, mv, 'RW-MST')][0] - 1), abs(md['H']/TK[(lv, mv, 'RW-MST')][1] - 1))
         rep.check(f'this script\'s integrator (zrw_mode, r* from -80 M to r = 120 M) vs Toolkit MST fluxes, l = {lvals}: max rel. dev.', w, '0', 1e-7, 'abs')
     # ---- revised version: A, C, F defined as projections of T_{mu nu} on the harmonics:
-    #   A delta(r-r0) e^{-i w t} = -16 pi oint T_tt Ybar dOmega,
-    #   C delta(r-r0) e^{-i w t} = 16 pi/(r0 l(l+1)) oint T_tA Xbar^A dOmega,
-    #   F delta(r-r0) e^{-i w t} = -(32 pi/r0^2) (l-2)!/(l+2)! oint T_AB Ybar^AB dOmega,
+    #   A delta(r-r0) e^{-i w t} = -16 pi oint T_tt Ybar dS,
+    #   C delta(r-r0) e^{-i w t} = 16 pi/(r0 l(l+1)) oint T_tA Xbar^A dS,
+    #   F delta(r-r0) e^{-i w t} = -(32 pi/r0^2) (l-2)!/(l+2)! oint T_AB Ybar^AB dS,   dS = sin th dth dphi,
     # with X_A = (-d_phi Y/sin th, sin th d_th Y), Y_AB = [D_A D_B + l(l+1) Omega_AB/2] Y (Martel-Poisson)
     Es_, bs_, rs0_ = sp.symbols('E b r_0', positive=True)
     fs_ = 1 - 2/rs0_; ptu = Es_/fs_
@@ -1044,7 +1044,7 @@ def section_IIIC():
         return co[-1]*g0, asym
     cross0 = cross_term(0)
     rep.check('cross term of sigma_0 (analytic, from Eq. 14)', cross0, '1.0390', 1e-4)
-    rep.check('cross term of sigma_0 (paper text: +1.04)', cross0, '1.04', 2e-3)
+    rep.check('cross term of sigma_0 (paper text: +1.039)', cross0, '1.039', 5e-4)
     cub0, asym0 = cubic_term(0)
     rep.check('cubic-barrier contribution to sigma_0 (model equation, g -> 0 extrapolation)', cub0, '-0.231', 5e-3,
               note='asym/g at g=0.001..0.005: ' + ', '.join(f'{a:.4f}' for a in asym0))
@@ -1702,8 +1702,6 @@ def section_IV():
     dd = mp.mpf('1e-3'); mv = mp.mpf(10)**6
     rep.check('massive regime (eta >> 1): CM scalar / BCHM exact scalar -> 1 (m delta = 1000)', PCMs(0, mv, dd)/PBCHM(mv, dd), '1', 1e-3)
     rep.check('massive regime: CM tensor / BRTV exact tensor (single m) -> 8, i.e. 4 x the exact per-|m| flux (paper: even-parity terms tend to four times the exact result)', PCMs(2, mv, dd)/Peven(mv, dd), '8', 1e-3)
-    rep.info('massive regime: CM tensor/scalar -> (s!)^2 = 4 of their master formula (ratio = 4 (eps/(eps-1))^2)', PCMs(2, mv, dd)/PCMs(0, mv, dd),
-             note='not stated in the paper any more: the factor 4 is traced to eps^2 below, not to (s!)^2')
     rep.check('massive regime: exact BRTV (single m) / BCHM (per |m|) -> 1/2, i.e. equal per |m|', Peven(mv, dd)/PBCHM(mv, dd), '0.5', 3e-3)
     dd = mp.mpf('1e-20'); mv = mp.mpf(10)**12
     rep.check('null limit: CM tensor / BRTV even (-> 1.877 per single m, i.e. 0.94 per |m|)', PCMs(2, mv, dd)/Peven(mv, dd), '1.877', 5e-4)
@@ -1791,8 +1789,6 @@ def section_IV():
     rep.check('  ... = CM constant / (2 kappa_0) (the Stirling ratio is all that remains in the null limit)', stirl(q, q), ratioCM/2, 1e-12)
     rep.check('  ... "underestimates ... by 6%" (paper and Introduction: agrees to 6%): 100 (1 - ratio), rounded', 100*(1 - stirl(q, q)), '6', 0.5, 'abs')
     rep.check('Stirling formula is the large-y asymptotics of |Gamma(x+iy)|^2: ratio at x = 1/4, y = 1000', stirl(q, mp.mpf(1000)), '1', 1e-4)
-    rep.info('old decomposition 0.94 = 4 x 0.2347 with 1/0.2347 = 4 x 1.065 (WKB barrier factor eta^{3/2} e^{-pi eta} / exact (eta+1/2)^2 F(eta) at eta = 1/2)',
-             (mp.mpf(1)/4)*(2/mp.pi)*mp.exp(-mp.pi/2)/Fpar(mp.mpf(1)/2), note='not stated in the paper any more')
     # d. CM odd = 4 x BRTV odd (Eq. 23, both signs of m) in the massive regime, consistency with Sec. V
     def Podd(mv, d):     # Eq. (23), per mu^2, single m
         eta = mp.mpf(3)/2 + 3*mv*d/2
@@ -1996,11 +1992,10 @@ def section_V():
     cross22 = 2*mp.re(mp.sqrt(2)*(1 - 1j)*mp.gamma(mp.mpf(3)/4 + 1j/4)/(mp.sqrt(3)*mp.gamma(mp.mpf(1)/4 + 1j/4)))
     rep.check('Eq. (22): relative m^{-1/2} term 2 Re[sqrt2 (1-i) Gamma(3/4+i/4)/(sqrt3 Gamma(1/4+i/4))] vs the cross term of sigma_0 from Eq. (14) (sign included)',
               cross22, SIGMA[('cross', 0)], 1e-8, note=f'{float(cross22):.7f}')
-    rep.check('  ... = 1.0390 (Sec. III C)', cross22, '1.0390', 1e-4)
+    rep.check('  ... = 1.039 (Sec. III C)', cross22, '1.039', 5e-4)
     cross23 = 2*mp.re((1 + 1j)*mp.gamma(mp.mpf(1)/4 + 3j/4)/(2*mp.sqrt(6)*mp.gamma(mp.mpf(3)/4 + 3j/4)))
     rep.check('odd analogue (not stated in the paper): relative m^{-1/2} term of Eq. (23), 2 Re[(1+i) Gamma(1/4+3i/4)/(2 sqrt6 Gamma(3/4+3i/4))], vs the cross term of sigma_1',
               cross23, SIGMA[('cross', 1)], 1e-8, note=f'{float(cross23):.7f}: the 1973 odd formula has the right cross term, only its normalisation is off by 4')
-    rep.info('kappa with the 1973 odd term, j <= 1 only: 2(kappa_0 + kappa_1/4) (= 0.0574; this number is no longer quoted in the paper)', 2*(kappa_j(0) + kappa_j(1)/4))
     rep.check('kappa with all odd kappa_j divided by 4: 0.0580', 2*mp.fsum(kappa_j(jv)/(1 if jv % 2 == 0 else 4) for jv in range(40)), '0.0580', 1e-3)
     rep.check('our kappa, 0.0637', 2*mp.fsum(kappa_j(jv) for jv in range(40)), '0.0637', 1e-3)
     rep.check('0.0580 is outside the 2021 fit 0.064 +- 0.001, 0.0637 is inside', float(abs(0.0580 - 0.064) > 0.001 and abs(0.0637 - 0.064) <= 0.001), '1', 0)
@@ -2018,7 +2013,7 @@ def section_V():
     rep.ident('  ... symbolically: e^{-pi eta/2} |Gamma(1/4+i eta/2)|^2/(18 pi^{3/2}) = kappa_0 F(eta)/F(1/2) with F from the reflection identity',
               sp.simplify(sp.exp(-pi*etaS/2)*sp.Abs(sp.gamma(sp.Rational(1, 4) + I*etaS/2))**2/(18*pi**sp.Rational(3, 2)) - kappa0S*Frefl/Frefl.subs(etaS, sp.Rational(1, 2))))
     # the odd ratio in the 1973 regime: independent integrator, delta = 1e-4 (r0 = 3.0003), m = 40..400
-    rep.note('Exact timelike fluxes of Sec. V (ratios 3.15, 3.48, 3.64, 3.77) are not stored in the repository: recomputed here with the\n'
+    rep.note('Exact timelike fluxes of Sec. V (ratios 3.15, 3.48, 3.64, 3.77): recomputed here, and compared below with the stored check_odd_BRTV_results.txt, with the\n'
              'independent Zerilli/RW integrator (per mu^2, flux at infinity), E0 = (r0-2)/sqrt(r0(r0-3)), L0 = r0/sqrt(r0-3), Omega = r0^-3/2.')
     delta = 1e-4; r0v = 3*(1 + delta)
     E0v = (r0v - 2)/math.sqrt(r0v*(r0v - 3)); L0v = r0v/math.sqrt(r0v - 3); Om = r0v**-1.5

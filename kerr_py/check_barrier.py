@@ -2,8 +2,8 @@
 
 Paper:     Sec. IV of "Gravitational radiation from a photon on the light ring" (E. Barausse), the
            sentence after "In Kerr this is no longer true": Re Q, the analogue of omega^2 - V, has a
-           single minimum, at the light ring, and is positive elsewhere, so that outside the parabolic
-           region the WKB waves propagate to the horizon and to infinity without mixing (the two
+           single minimum, at the light ring, and is positive outside the parabolic region, so that there
+           the WKB waves propagate to the horizon and to infinity without mixing (the two
            steps of Sec. III B); the turning points z^2 = 4 eta_j lie inside the parabolic region.
 Computes:  for the spins of Table I (a = 0, +-1/2, +-9/10, +-0.99), l = 100 and 400, j = 0 and 3,
            the real part of Q (the potential of Y'' + Q Y = 0 in the tortoise coordinate, kerrflux.py)
